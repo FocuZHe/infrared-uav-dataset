@@ -6,7 +6,7 @@ from ultralytics import YOLO
 
 def main():
     parser = argparse.ArgumentParser(description='Infrared UAV inference')
-    parser.add_argument('--weights', default=str(Path(__file__).resolve().parent / 'weights/best.pt'))
+    parser.add_argument('--weights', default=str(Path(__file__).resolve().parent / 'models/best.pt'))
     parser.add_argument('--source', required=True)
     parser.add_argument('--conf', type=float, default=0.25)
     parser.add_argument('--device', default='cpu')

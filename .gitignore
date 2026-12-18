@@ -4,7 +4,7 @@ data/
 runs/
 __pycache__/
 .venv/
-!weights/best.pt
-dataset/**/*.cache
-dataset/images/val/
-dataset/labels/val/
+!models/best.pt
+datasets/**/*.cache
+datasets/images/val/
+datasets/labels/val/
