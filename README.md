@@ -1,49 +1,45 @@
-# 红外无人机数据集与 YOLO11m 模型
+# 红外无人机检测
 
-本仓库发布作者自有红外视频提取的 **700 张原图、2,100 张增强图、对应 YOLO 标签和最新微调模型**。其他参与训练的公开数据仅提供来源链接，文件不随本仓库分发。
+用 YOLO11m 在红外图片或视频里找无人机，自动画框。
 
-## 下载
+## 用了哪些数据？
 
-所有大型文件位于 [v1.0.0 Release](https://github.com/FocuZHe/infrared-uav-dataset/releases/tag/v1.0.0)。
+训练共用了 11,763 张图片。自有数据可直接下载，其他数据请到原网站获取。
 
-| 文件 | 内容 |
-| --- | --- |
-| `best.pt` | 最新 YOLO11m 单类检测模型，类别 `0 = uav` |
-| `own-original-700.zip` | 自有700张原图及标签 |
-| `own-augmentation-flip-700.zip` | 水平翻转增强700张及标签 |
-| `own-augmentation-photo-700.zip` | 亮度、对比度及噪声增强700张及标签 |
-| `own-augmentation-affine-700.zip` | 小幅仿射变换增强700张及标签 |
-| `SHA256SUMS.txt` | 所有下载文件的 SHA-256 |
+| 数据集 | 训练图片数 |
+| --- | ---: |
+| [自有红外数据](https://github.com/FocuZHe/infrared-uav-dataset/releases/tag/v1.0.0)（700 张原图 + 2,100 张增强图） | 2,800 |
+| Zagreb 热成像数据（[原版](https://zenodo.org/records/15633051)、[增强版](https://zenodo.org/records/15633098)） | 3,157 |
+| [Sweden 无人机数据](https://zenodo.org/records/5500576) | 1,288 |
+| [AMIST2026 红外多无人机数据](https://zenodo.org/records/23544070) | 2,004 |
+| [ThermalUAV2UAV 机载热成像数据](https://github.com/GabryV00/ThermalUAV2UAV_Dataset) | 2,514 |
 
-四个 ZIP 可解压到同一数据目录，使用 `images/train/` 和 `labels/train/` 结构。每张图像对应一个同名 `.txt` 标签，格式为 `class x_center y_center width height`，坐标归一化至 0 到 1。清单见 [own-manifest.csv](own-manifest.csv)。
+初始模型来自 [Solawen](https://github.com/solawen/anti-uav-yolov11-det)，用 [Anti-UAV](https://github.com/ZhaoJ9014/Anti-UAV) 数据训练。
 
-## 训练数据配比
+## 怎么用？
 
-| 来源 | 训练条目 | 占比 |
-| --- | --- | --- |
-| 自有原图及增强 | 2,800 | 23.803% |
-| Zagreb | 3,157 | 26.838% |
-| Sweden | 1,288 | 10.950% |
-| AMIST2026 | 2,004 | 17.037% |
-| ThermalUAV2UAV | 2,514 | 21.372% |
-| 合计 | 11,763 | 100% |
+1. [下载代码](https://github.com/FocuZHe/infrared-uav-dataset/archive/refs/heads/main.zip)并解压。电脑上需要安装 Python。
+2. 下载 [best.pt](https://github.com/FocuZHe/infrared-uav-dataset/releases/download/v1.0.0/best.pt)，把它和要检测的视频放到 `infer.py` 所在的文件夹。
+3. 在这个文件夹打开终端，把 `video.mp4` 换成你的文件名，依次运行下面两条命令。
 
-开发集142张，来源分组留出测试集349张。自有数据占训练条目超过20%。增强条目来自700张原图，增加后的条目数不代表独立拍摄场景数量。
+```bash
+python -m pip install -r requirements.txt
+python infer.py --source "video.mp4"
+```
 
-## 公开数据来源
+图片也可以。运行结束后，按终端提示打开保存结果的文件夹，就能看到带框的图片或视频。
 
-- Zagreb Thermal drone detection dataset 的[原版](https://zenodo.org/records/15633051)和[增强版](https://zenodo.org/records/15633098)。实验记录标注 CC BY 4.0。增强版不同目录存在相同原始根，实验按来源组重新分割，仅选训练组变体。
-- Sweden [Drone Detection and Classification using Machine Learning and Sensor Fusion](https://zenodo.org/records/5500576)。Zenodo 标为 other-open，作者仓库 LICENSE 为 CC0 1.0，每视频最多抽取4帧，以视频为组分割。
-- [AMIST2026 IR Multi-Drone Dataset](https://zenodo.org/records/23544070)。实验记录标注 CC BY 4.0，每片段最多12帧，地点D留出，异常标注片段排除。
-- [ThermalUAV2UAV Dataset](https://github.com/GabryV00/ThermalUAV2UAV_Dataset)。仓库标注 MIT，只使用其训练子集2,514张。此数据为机载热像视角。
+**想自己训练？** 将[下载页](https://github.com/FocuZHe/infrared-uav-dataset/releases/tag/v1.0.0)的四个 `own-*.zip` 解压到同一目录，图片和标签会分别放在 `images/train` 和 `labels/train`。另备验证集，写好 YOLO 配置 `data.yaml`（类别 `0 = uav`），再运行 `python train.py --data data.yaml --device cpu`。
 
-请阅读原发布页的最新使用条款，引用时按各作者要求署名。本仓库不重新授予上述数据的许可。公开包不包含这些来源的图像和标签。
+代码采用 [AGPL-3.0](LICENSE)。自有图片和标签[保留所有权利](DATA_LICENSE.md)。使用模型前请查看 [Ultralytics 许可](https://www.ultralytics.com/license)及上游条款。
 
-## 模型与结果
+## 检测效果
 
-模型为 Ultralytics YOLO11m。红外初始化权重来源为 [Solawen 的 Anti-UAV YOLO11 项目](https://github.com/solawen/anti-uav-yolov11-det)，其 README 提供红外权重并声明 MIT，仓库未提供独立 LICENSE 文件。上游使用 [Anti-UAV](https://github.com/ZhaoJ9014/Anti-UAV) 预训练数据。本仓库未重新分发初始权重或 Anti-UAV 原始数据，也未独立核验该预训练数据的授权链，商业使用前应向相关权利人确认。
+在没见过的测试图片里，模型平均每 4 架无人机能找到约 3 架。它画了 401 个框，其中 275 个画对了。
 
-实际训练为先 CPU 3轮，再从 CPU 最佳权重新建优化器进行 GPU 17轮加训。公开模型为 GPU 加训第13轮选出的最佳权重。关键设置为 `imgsz=512`、`batch=8`、`freeze=10`、`AdamW`、`lr0=0.00015`、`amp=False`、`seed=42`。
+### 总体得分
+
+分数越高越好。mAP50-95 对框的位置和大小要求更严格。
 
 | 评估集合 | mAP50 | mAP50-95 |
 | --- | --- | --- |
@@ -51,52 +47,9 @@
 | 来源组留出测试集 | 73.94% | 40.04% |
 | 训练样本抽查 | 96.09% | 67.74% |
 
-原始评估摘要见 [reports](reports)。训练抽查用于检查拟合程度。全部自有图像及其增强版本均参与了该模型的训练，因此尚无自有设备独立场景的测试结果。700张标签由模型预标注及视觉补框生成，历史记录未确认完成全量人工复核，可能存在标注噪声。
+### 找到了多少，漏了多少？
 
-发布前仅清理了模型 pickle 元数据中的本机服务器路径，所有张量存储记录保持逐字节一致。文件 SHA-256 因元数据变化而改变，映射见 [model-publication.json](model-publication.json)，评估报告保留原始权重散列。
-
-## 使用
-
-```bash
-pip install -r requirements.txt
-python infer.py --weights best.pt --source your-video.mp4 --conf 0.25 --device cpu
-```
-
-GPU 推理可指定 `--device 0`。`0.25` 是推理置信度过滤阈值，可以按漏检和误报需求调整。
-
-```bash
-python train.py --weights best.pt --data your-mixed-data.yaml --device 0 --epochs 17
-```
-
-训练脚本沿用 GPU 加训超参数，可用于进一步微调。它不会自动下载外部数据，也无法仅用本仓库文件复现混合训练指标。准备新的评估集时，请保留独立视频或场景，并确保同源帧及其增强版本不跨训练与评估集合。本发布不把已参与训练的自有图像重新划分为独立测试集。
-
-## 许可与限制
-
-本仓库发布代码采用 AGPL-3.0，见 [LICENSE](LICENSE)。YOLO 组件和派生模型保留 [Ultralytics 的许可要求](https://www.ultralytics.com/license)。初始化权重的上游说明见前文，不主张本仓库可消除任何上游限制。
-
-自有图像和标签的权利单独保留，见 [DATA_LICENSE.md](DATA_LICENSE.md)。公开下载不等于授予再分发、商业使用或其他开放许可。请先联系仓库所有者取得相应许可。
-
-本模型为实验性成果，存在漏检和误报，尚未验证实际设备实时性能，不应用于未经验证的安全关键决策。
-
-## 检测效果
-
-**看新照片时，平均每 4 架无人机，模型能找到约 3 架。**
-
-我们给模型看了 349 张训练时没见过的照片。
-
-- 照片里一共有 367 架无人机。模型找到了 **275 架**，漏掉了 **92 架**。
-- 模型一共画了 401 个框。其中 **275 个框画对了**，126 个框画错了。
-
-**看原来的视频呢？** 我们从视频里挑了 700 张画面，模型在其中 687 张里找对了无人机。它练习时见过这些画面，所以想知道它看新照片有多准，先看上面的结果。
-
-<details>
-<summary>展开查看完整数据和测试方法（best.pt）</summary>
-
-以下结果均来自 [v1.0.0 的 `best.pt`](https://github.com/FocuZHe/infrared-uav-dataset/releases/download/v1.0.0/best.pt)。在 **349 张来源组留出测试图像**上，mAP50 为 **73.94%**，mAP50-95 为 **40.04%**。置信度阈值设为 0.25 时，模型检出 367 个标注目标中的 275 个，漏检 92 个，另有 126 个预测框未匹配到标注。
-
-### 固定阈值下的检测表现
-
-推理使用 `imgsz=512`，非极大值抑制（NMS）的 IoU 阈值为 0.70。下表保留置信度 ≥ 0.25 的框，预测框与标注框按 IoU ≥ 0.50 一对一匹配。精确率表示预测框中命中的比例，召回率表示标注目标中被检出的比例，F1 为两者的调和平均。上文的 mAP 综合了不同置信度下的表现。
+置信度门槛为 0.25，框与标注的重合度（IoU）至少达到 0.50 才算命中。精确率看画出的框有多少是对的，召回率看实际目标找到了多少。
 
 | 集合 | 图像 | 标注目标 | 预测框 | 命中 TP | 误检 FP | 漏检 FN | 精确率 | 召回率 | F1 | 负样本出框数 / 负样本数 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -104,7 +57,7 @@ python train.py --weights best.pt --data your-mixed-data.yaml --device 0 --epoch
 | [开发集](reports/dev.json) | 142 | 195 | 208 | 163 | 45 | 32 | 78.37% | 83.59% | 80.89% | 3/19（15.79%） |
 | [训练抽查](reports/train_sample.json) | 588 | 608 | 640 | 571 | 69 | 37 | 89.22% | 93.91% | 91.51% | 12/97（12.37%） |
 
-### 留出测试集按来源拆分
+### 测试集按来源拆分
 
 | 来源 | 图像 | 标注目标 | 预测框 | 命中 TP | 误检 FP | 漏检 FN | 精确率 | 召回率 | F1 | 负样本出框数 / 负样本数 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -112,11 +65,9 @@ python train.py --weights best.pt --data your-mixed-data.yaml --device 0 --epoch
 | Sweden | 96 | 32 | 43 | 29 | 14 | 3 | 67.44% | 90.62% | 77.33% | 4/64（6.25%） |
 | Zagreb | 145 | 120 | 137 | 92 | 45 | 28 | 67.15% | 76.67% | 71.60% | 18/25（72.00%） |
 
-113 张没有标注目标的测试图像中，35 张出现了至少一个预测框。Zagreb 的 25 张负样本中有 18 张出框，AMIST2026 的 215 个目标中有 61 个漏检。各来源的负样本数量不同，解读比例时需同时看样本量。
+### 自有设备拍摄的原视频
 
-### 自有设备原视频逐帧检测
-
-原视频共 16,774 帧，30 帧/秒，时长约 9 分 19 秒。置信度阈值为 0.25。**至少出一个框的帧占 96.97%，恰好出一个框的帧占 96.30%。**
+全片 16,774 帧，96.97% 的画面至少有一个框。框是否画对，需要对照标注判断。
 
 | 每帧预测框数 | 帧数 | 占全部帧 |
 | --- | ---: | ---: |
@@ -125,11 +76,9 @@ python train.py --weights best.pt --data your-mixed-data.yaml --device 0 --epoch
 | 2 | 100 | 0.60% |
 | 3 | 12 | 0.07% |
 
-共 509 帧未出框，分布在 109 个连续片段中。最长一段持续 58 帧（约 1.93 秒），从 01:09.067 到 01:11.000。全片缺少逐帧真值，无法仅凭出框数量判断框的位置是否正确，也无法将全部无框帧计为漏检。
+### 其中有标注的 700 帧
 
-### 原视频中有标注的 700 帧
-
-直接对视频帧推理，并与对应标注按 IoU ≥ 0.50 核对。**687 帧命中目标（98.14%），其中 678 帧只出现一个框且命中（占全部标注帧的 96.86%）。**
+模型在 687 帧中找对了目标（98.14%）。这 700 帧参与过训练，不能用这个比例估计新视频的效果。
 
 | 检测结果 | 帧数 | 占标注帧 |
 | --- | ---: | ---: |
@@ -137,7 +86,3 @@ python train.py --weights best.pt --data your-mixed-data.yaml --device 0 --epoch
 | 命中并有额外框 | 9 | 1.29% |
 | 有框但未达到匹配阈值 | 3 | 0.43% |
 | 未出框 | 10 | 1.43% |
-
-这 700 帧对应的原图和增强图均参与了训练，且标注尚未确认完成全量人工复核。上述命中率仅反映模型在训练来源视频上的表现。评估新场景时可参考来源组留出测试集，自有设备在新录像上的检测效果仍需独立验证。
-
-</details>
