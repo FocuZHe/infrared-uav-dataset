@@ -1,0 +1,12 @@
+{
+  "source": "用户自制红外数据集",
+  "originals": 700,
+  "augmentations_per_original": 3,
+  "methods": [
+    "horizontal_flip_with_bbox_x_reflection",
+    "mild_gamma_contrast_brightness_and_sensor_noise",
+    "small_rotation_scale_translation_with_corner_transformed_boxes"
+  ],
+  "all_variants_train_only": true,
+  "random_seed_base": 20261215
+}

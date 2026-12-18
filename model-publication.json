@@ -1,0 +1,7 @@
+{
+  "original_best_sha256": "2421f3aa3be46f04ff7cbc94526bf0eb1a5c96ee741124febe65817a603f0f00",
+  "published_best_sha256": "c38efbf68e20ef97c39eb24c81a85d31d96da895b574827dbebc7bedbb1a11bc",
+  "metadata_path_fields_changed": 4,
+  "tensor_storage_records_byte_identical": true,
+  "notes": "Only machine-specific metadata paths were replaced. Evaluation reports reference the original file hash."
+}

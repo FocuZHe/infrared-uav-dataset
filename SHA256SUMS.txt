@@ -1,0 +1,5 @@
+c38efbf68e20ef97c39eb24c81a85d31d96da895b574827dbebc7bedbb1a11bc  best.pt
+0ec4ae89fb74d1e3120a38892ec4e4cd1fb7e43a1d2eb2fa67d0f3a161ec2286  own-augmentation-affine-700.zip
+51d6f8665c77b0f8db66633c512cb44b0b2165fcb1087b8d6bce22f2ab0b94dc  own-augmentation-flip-700.zip
+77f0b0df7ae6dc38e2acb445288d39ad994ee85eb092da158436469fa991a084  own-augmentation-photo-700.zip
+81006e7c0405a9aaddb985eeb0b6bbf4fe6e4e1bc406be98ceee0ac9543d085b  own-original-700.zip
