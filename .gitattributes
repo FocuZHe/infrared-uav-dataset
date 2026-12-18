@@ -1,0 +1,3 @@
+dataset/images/train/** binary
+dataset/labels/train/** -text
+weights/*.pt binary
