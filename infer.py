@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 import argparse
+from pathlib import Path
 from ultralytics import YOLO
 
 
 def main():
     parser = argparse.ArgumentParser(description='Infrared UAV inference')
-    parser.add_argument('--weights', default='best.pt')
+    parser.add_argument('--weights', default=str(Path(__file__).resolve().parent / 'weights/best.pt'))
     parser.add_argument('--source', required=True)
     parser.add_argument('--conf', type=float, default=0.25)
     parser.add_argument('--device', default='cpu')

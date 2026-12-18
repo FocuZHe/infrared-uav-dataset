@@ -1,15 +1,20 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 import argparse
+from pathlib import Path
 from ultralytics import YOLO
 
 
 def main():
     parser = argparse.ArgumentParser(description='Fine-tune with the GPU-stage experiment settings')
-    parser.add_argument('--weights', default='best.pt')
-    parser.add_argument('--data', required=True, help='YOLO YAML with independently prepared splits')
+    parser.add_argument('--weights', default=str(Path(__file__).resolve().parent / 'weights/best.pt'))
+    parser.add_argument('--data', default=str(Path(__file__).resolve().parent / 'dataset/data.yaml'), help='YOLO YAML with independently prepared splits')
     parser.add_argument('--device', default='0')
     parser.add_argument('--epochs', type=int, default=17)
     args = parser.parse_args()
+    data = Path(args.data).resolve()
+    if data == Path(__file__).resolve().parent / 'dataset/data.yaml':
+        if not (data.parent / 'images/val').is_dir() or not (data.parent / 'labels/val').is_dir():
+            parser.error('Add independent validation data under dataset/images/val and dataset/labels/val, or use --data with your own YAML.')
     YOLO(args.weights).train(data=args.data, device=args.device, epochs=args.epochs,
         imgsz=512, batch=8, freeze=10, workers=4, optimizer='AdamW',
         lr0=0.00015, lrf=0.15, warmup_epochs=0.3, warmup_bias_lr=0.0,

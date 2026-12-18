@@ -8,7 +8,7 @@
 
 | 数据集 | 训练图片数 |
 | --- | ---: |
-| [自有红外数据](https://github.com/FocuZHe/infrared-uav-dataset/releases/tag/v1.0.0)（700 张原图 + 2,100 张增强图） | 2,800 |
+| [自有红外数据](dataset/)（700 张原图 + 2,100 张增强图） | 2,800 |
 | Zagreb 热成像数据（[原版](https://zenodo.org/records/15633051)、[增强版](https://zenodo.org/records/15633098)） | 3,157 |
 | [Sweden 无人机数据](https://zenodo.org/records/5500576) | 1,288 |
 | [AMIST2026 红外多无人机数据](https://zenodo.org/records/23544070) | 2,004 |
@@ -18,18 +18,17 @@
 
 ## 怎么用？
 
-1. [下载代码](https://github.com/FocuZHe/infrared-uav-dataset/archive/refs/heads/main.zip)并解压。电脑上需要安装 Python。
-2. 下载 [best.pt](https://github.com/FocuZHe/infrared-uav-dataset/releases/download/v1.0.0/best.pt)，把它和要检测的视频放到 `infer.py` 所在的文件夹。
-3. 在这个文件夹打开终端，把 `video.mp4` 换成你的文件名，依次运行下面两条命令。
+1. 安装 Python，[下载整个仓库](https://github.com/FocuZHe/infrared-uav-dataset/archive/refs/heads/main.zip)并解压。里面已有[模型权重](weights/best.pt)、[图片](dataset/images/train)和[标签](dataset/labels/train)。只想单独下载模型或压缩包，可以去 [Release](https://github.com/FocuZHe/infrared-uav-dataset/releases/tag/v1.0.0)。
+2. 在 `infer.py` 所在文件夹打开终端，运行以下命令试一张图。
 
 ```bash
 python -m pip install -r requirements.txt
-python infer.py --source "video.mp4"
+python infer.py --source dataset/images/train/own_ir_f00000.jpg
 ```
 
-图片也可以。运行结束后，按终端提示打开保存结果的文件夹，就能看到带框的图片或视频。
+检测自己的视频时，把图片路径换成视频路径，例如 `python infer.py --source "video.mp4"`。终端会显示带框结果的保存位置。
 
-**想自己训练？** 将[下载页](https://github.com/FocuZHe/infrared-uav-dataset/releases/tag/v1.0.0)的四个 `own-*.zip` 解压到同一目录，图片和标签会分别放在 `images/train` 和 `labels/train`。另备验证集，写好 YOLO 配置 `data.yaml`（类别 `0 = uav`），再运行 `python train.py --data data.yaml --device cpu`。
+**自己训练**　仓库里的图片都用于训练。请把另外拍摄的验证图片和同名 YOLO 标签分别放入 `dataset/images/val` 和 `dataset/labels/val`，再运行 `python train.py --device cpu`。默认使用 [data.yaml](dataset/data.yaml)，类别为 `0 = uav`。
 
 代码采用 [AGPL-3.0](LICENSE)。自有图片和标签[保留所有权利](DATA_LICENSE.md)。使用模型前请查看 [Ultralytics 许可](https://www.ultralytics.com/license)及上游条款。
 

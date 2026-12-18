@@ -1,0 +1,5 @@
+# Paths are relative to this YAML file. Supply separate validation images and labels.
+train: images/train
+val: images/val
+names:
+  0: uav
